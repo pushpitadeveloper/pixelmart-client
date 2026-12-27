@@ -17,9 +17,16 @@ export default function ProductDetailsPage() {
       .catch(() => setProduct(null));
   }, [id]);
 
-  function buy() {
+    async function buy() {
     if (!session) return router.push(`/login?redirect=/products/${id}`);
-    toast('Checkout is coming soon');
+    const res = await fetch('/api/payments/init', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId: id }),
+    });
+    const data = await res.json();
+    if (!res.ok) return toast.error(res.status === 403 ? 'Only buyer accounts can buy' : data.message);
+    window.location.href = data.url;
   }
 
   if (p === undefined) return <p className="p-12">Loading...</p>;
