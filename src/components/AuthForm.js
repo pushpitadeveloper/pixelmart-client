@@ -23,7 +23,8 @@ export default function AuthForm({ isRegister }) {
     setLoading(false);
     if (error) return toast.error(error.message || 'Something went wrong');
     toast.success(isRegister ? 'Registration successful!' : 'Welcome back!');
-    router.push('/');
+    const back = new URLSearchParams(window.location.search).get('redirect');
+    router.push(back?.startsWith('/products/') ? back : '/');
   }
 
   return (
