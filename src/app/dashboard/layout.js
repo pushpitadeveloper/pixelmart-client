@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 
 const menus = {
-  admin: [['Overview', ''], ['Seller Applications', '/sellers'], ['Products', '/products']],
+  admin: [['Overview', ''], ['Seller Applications', '/sellers'], ['Products', '/products'], ['Users', '/users'], ['Orders', '/orders'], ['Payments', '/payments'], ['Reviews', '/reviews']],
   seller: [['Overview', ''], ['Add Product', '/products/add']],
   buyer: [['Overview', ''], ['My Purchases', '/purchases']],
 };
