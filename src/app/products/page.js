@@ -1,94 +1,66 @@
 'use client';
-import { Suspense, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import ProductCard from '@/components/ProductCard';
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { authClient } from '@/lib/auth-client';
+import Reviews from '@/components/Reviews';
 
-const categories = ['Website Templates', 'UI Kits', 'Source Code', 'Graphics', 'Illustrations', 'E-books', 'Presentation Templates'];
-const box = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm';
-
-function Explore() {
-  const params = useSearchParams();
+export default function ProductDetailsPage() {
+  const { id } = useParams();
   const router = useRouter();
-  const query = params.toString();
-  const [result, setResult] = useState({});
+  const { data: session } = authClient.useSession();
+  const [p, setProduct] = useState(undefined);
 
   useEffect(() => {
-    fetch(`/api/products?${query}`)
+    fetch(`/api/products/${id}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((data) => setResult({ query, data }))
-      .catch(() => setResult({ query, error: true }));
-  }, [query]);
+      .then(setProduct)
+      .catch(() => setProduct(null));
+  }, [id]);
 
-  function apply(e) {
-    e.preventDefault();
-    const filled = [...new FormData(e.target)].filter(([, value]) => value);
-    router.push(`/products?${new URLSearchParams(filled)}`);
+  async function buy() {
+    if (!session) return router.push(`/login?redirect=/products/${id}`);
+    const res = await fetch('/api/payments/init', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId: id }),
+    });
+    const data = await res.json();
+    if (!res.ok) return toast.error(res.status === 403 ? 'Only buyer accounts can buy' : data.message);
+    window.location.href = data.url;
   }
 
-  function goTo(page) {
-    const next = new URLSearchParams(query);
-    next.set('page', page);
-    router.push(`/products?${next}`);
-  }
-
-  const loading = result.query !== query;
-  const data = result.data;
+  if (p === undefined) return <p className="p-12">Loading...</p>;
+  if (p === null) return <p className="p-12">Product not found.</p>;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="mb-6 text-2xl font-bold">Explore Products</h1>
-      <form key={query} onSubmit={apply} className="mb-8 flex flex-wrap gap-3">
-        <input name="search" defaultValue={params.get('search') ?? ''} placeholder="Search" className={box} />
-        <select name="category" defaultValue={params.get('category') ?? ''} className={box}>
-          <option value="">All categories</option>
-          {categories.map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <input name="minPrice" type="number" min="0" defaultValue={params.get('minPrice') ?? ''} placeholder="Min price" className={box} />
-        <input name="maxPrice" type="number" min="0" defaultValue={params.get('maxPrice') ?? ''} placeholder="Max price" className={box} />
-        <select name="rating" defaultValue={params.get('rating') ?? ''} className={box}>
-          <option value="">Any rating</option>
-          <option value="4">4+ stars</option>
-          <option value="3">3+ stars</option>
-        </select>
-        <select name="fileType" defaultValue={params.get('fileType') ?? ''} className={box}>
-          <option value="">All file types</option>
-          <option>ZIP</option>
-          <option>PDF</option>
-        </select>
-        <select name="sort" defaultValue={params.get('sort') ?? 'newest'} className={box}>
-          <option value="newest">Recently Added</option>
-          <option value="popular">Best Selling</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
-        </select>
-        <button className="rounded-lg bg-indigo-600 px-5 py-2 text-white">Apply</button>
-      </form>
-
-      {loading && <p className="text-slate-500">Loading...</p>}
-      {!loading && result.error && <p className="text-red-600">Could not load products. Please try again.</p>}
-      {!loading && data?.total === 0 && <p className="text-slate-500">No products match your search.</p>}
-      {!loading && data && (
-        <>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {data.items.map((p) => <ProductCard key={p._id} p={p} />)}
+    <>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-2">
+        <div>
+          <img src={p.thumbnail} alt={p.name} className="aspect-video w-full rounded-xl object-cover" />
+          <div className="mt-3 grid grid-cols-4 gap-3">
+            {p.previews?.map((src) => <img key={src} src={src} alt="Preview" className="aspect-video rounded-lg object-cover" />)}
           </div>
-          {data.totalPages > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-4">
-              <button disabled={data.page <= 1} onClick={() => goTo(data.page - 1)} className={box}>Previous</button>
-              <span>Page {data.page} of {data.totalPages}</span>
-              <button disabled={data.page >= data.totalPages} onClick={() => goTo(data.page + 1)} className={box}>Next</button>
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-
-export default function ProductsPage() {
-  return (
-    <Suspense fallback={<p className="p-12">Loading...</p>}>
-      <Explore />
-    </Suspense>
+        </div>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-indigo-600">{p.category}</p>
+          <h1 className="text-2xl font-bold">{p.name}</h1>
+          <p className="text-slate-500">By {p.sellerName} · ★ {p.averageRating}</p>
+          <p>{p.shortDescription}</p>
+          <p className="text-2xl font-bold">
+            ৳{p.finalPrice}
+            {p.discountPrice && <span className="ml-2 text-base font-normal text-slate-400 line-through">৳{p.price}</span>}
+          </p>
+          <button onClick={buy} className="rounded-lg bg-indigo-600 py-3 font-medium text-white">Buy Now</button>
+          <p className="text-sm text-slate-500">
+            {p.fileType} · {(p.fileSize / 1024).toFixed(1)} KB · Updated {new Date(p.updatedAt).toLocaleDateString()}
+          </p>
+          <p className="text-sm text-slate-500">{p.tags?.join(', ')}</p>
+          <h2 className="mt-4 text-lg font-semibold">Description</h2>
+          <p>{p.description}</p>
+        </div>
+      </div>
+      <Reviews productId={id} />
+    </>
   );
 }

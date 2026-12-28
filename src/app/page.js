@@ -1,4 +1,5 @@
 'use client';
+import Reviews from '@/components/Reviews';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import SearchBar from '@/components/SearchBar';
@@ -33,6 +34,17 @@ export default function Home() {
           {reasons.map((r) => <div key={r} className="rounded-xl bg-slate-100 p-6 font-medium">{r}</div>)}
         </div>
       </motion.section>
+            <Reviews />
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <h2 className="mb-6 text-2xl font-bold">How It Works</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {['1. Create an account', '2. Choose a product', '3. Pay and download'].map((s) => <div key={s} className="rounded-xl bg-slate-100 p-6 font-medium">{s}</div>)}
+        </div>
+      </section>
+      <section className="bg-indigo-50 px-4 py-12 text-center">
+        <h2 className="mb-4 text-2xl font-bold">Become a Seller</h2>
+        <Link href="/become-seller" className="rounded-lg bg-indigo-600 px-5 py-3 text-white">Start selling</Link>
+      </section>
     </>
   );
 }
