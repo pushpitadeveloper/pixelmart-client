@@ -25,7 +25,7 @@ export default function DashboardLayout({ children }) {
 
   return (
     <div className="flex flex-col md:flex-row">
-      <aside className="flex flex-wrap gap-2 bg-slate-100 p-4 md:w-60 md:flex-col">
+      <aside className="flex flex-wrap content-start gap-2 bg-slate-100 p-4 md:w-60 md:flex-col md:flex-nowrap">
         <div className="mb-2 w-full">
           <p className="font-semibold">{user.name}</p>
           <p className="text-sm capitalize text-slate-500">{user.role}</p>
