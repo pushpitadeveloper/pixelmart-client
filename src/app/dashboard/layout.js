@@ -7,7 +7,7 @@ import { authClient } from '@/lib/auth-client';
 const menus = {
   admin: [['Overview', ''], ['Seller Applications', '/sellers'], ['Products', '/products']],
   seller: [['Overview', ''], ['Add Product', '/products/add']],
-  buyer: [['Overview', '']],
+  buyer: [['Overview', ''], ['My Purchases', '/purchases']],
 };
 
 export default function DashboardLayout({ children }) {
