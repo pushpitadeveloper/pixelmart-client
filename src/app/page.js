@@ -1,4 +1,5 @@
 'use client';
+import Creators from '@/components/Creators';
 import Reviews from '@/components/Reviews';
 import Link from 'next/link';
 import { motion } from 'motion/react';
@@ -34,6 +35,7 @@ export default function Home() {
           {reasons.map((r) => <div key={r} className="rounded-xl bg-slate-100 p-6 font-medium">{r}</div>)}
         </div>
       </motion.section>
+            <Creators />
             <Reviews />
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="mb-6 text-2xl font-bold">How It Works</h2>

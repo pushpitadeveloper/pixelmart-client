@@ -5,9 +5,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 
 const menus = {
-  admin: [['Overview', ''], ['Seller Applications', '/sellers'], ['Products', '/products'], ['Users', '/users'], ['Orders', '/orders'], ['Payments', '/payments'], ['Reviews', '/reviews']],
-  seller: [['Overview', ''], ['Add Product', '/products/add'], ['My Products', '/products'], ['Sales', '/sales'], ['Earnings', '/earnings'], ['Reviews', '/reviews']],
-  buyer: [['Overview', ''], ['My Purchases', '/purchases']],
+  admin: [['Overview', ''], ['Seller Applications', '/sellers'], ['Products', '/products'], ['Users', '/users'], ['Orders', '/orders'], ['Payments', '/payments'], ['Reviews', '/reviews'], ['Profile', '/profile']],
+  seller: [['Overview', ''], ['Add Product', '/products/add'], ['My Products', '/products'], ['Sales', '/sales'], ['Earnings', '/earnings'], ['Reviews', '/reviews'], ['Profile', '/profile']],
+  buyer: [['Overview', ''], ['My Purchases', '/purchases'], ['Profile', '/profile']],
 };
 
 export default function DashboardLayout({ children }) {
