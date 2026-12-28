@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import SearchBar from '@/components/SearchBar';
 import ProductSection from '@/components/ProductSection';
+import AiRecommend from '@/components/AiRecommend';
 
 const types = ['Website Templates', 'UI Kits', 'Source Code', 'Illustrations', 'E-books', 'Presentations'];
 const reasons = ['Secure purchases', 'Instant downloads', 'Creator-friendly tools', 'Transparent product info'];
@@ -21,7 +22,7 @@ export default function Home() {
           </div>
         </motion.div>
       </section>
-
+      <AiRecommend />
       <ProductSection title="Featured Products" sort="newest" />
       <ProductSection title="Trending Products" sort="popular" />
 
