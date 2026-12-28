@@ -1,8 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { createAuthClient } from 'better-auth/react';
-
-const authClient = createAuthClient();
+import { authClient } from '@/lib/auth-client';
 
 export default function Navbar() {
   const { data } = authClient.useSession();
